@@ -1,0 +1,57 @@
+{
+  "name": "gcc-expansion-card-tray",
+  "version": "1.0.0",
+  "description": "GCC Expansion Card Tray Icon",
+  "homepage": "https://github.com/agiera/gcc-expansion-card-tray",
+  "main": "index.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build-linux": "electron-builder --linux",
+    "dist": "electron-builder --publish=never"
+  },
+  "build": {
+    "appId": "com.agiera.gcc-expansion-card-tray",
+    "productName": "GCC Expansion Card Tray",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.js",
+      "resources/**/*"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility",
+      "maintainer": "Aaron Giera <aaron.giera@gmail.com>"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.utilities"
+    }
+  },
+  "keywords": [],
+  "author": {
+    "name": "Aaron Giera",
+    "email": "aaron.giera@gmail.com"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^38.2.2",
+    "electron-builder": "^24.6.4"
+  },
+  "dependencies": {
+    "usb": "^2.11.0"
+  }
+}
