@@ -18,3 +18,17 @@ sudo dnf install gnome-shell-extension-appindicator
 gnome-extensions enable appindicatorsupport@rgcjonas.gmail.com
 ./install.sh
 ```
+
+# Rebuild Distributables
+
+## Linux
+
+```bash
+npm run build:linux
+```
+
+## Windows
+
+```bash
+npm run build:windows
+```

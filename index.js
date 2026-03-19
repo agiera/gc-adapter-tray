@@ -141,6 +141,102 @@ function setDeviceMode(device, mode) {
   );
 }
 
+function enterBootloader(device) {
+  // Open the device if not already open
+  if (!device.interfaces) {
+    device.open();
+  }
+
+  // Vendor-specific request parameters
+  const bmRequestType = 0x40; // 0x40 = OUT | Vendor | Device
+  const bRequest = 0x05;
+  const wValue = 0x0000;      // vendor-specific value
+  const wIndex = 0x0000;      // vendor-specific index
+
+  device.controlTransfer(
+    bmRequestType,
+    bRequest,
+    wValue,
+    wIndex,
+    Buffer.from([0x01]),
+    (error) => {
+      if (error) {
+        console.error('Bootloader control transfer failed:', error);
+      } else {
+        console.log('Bootloader command sent successfully');
+      }
+    }
+  );
+}
+
+function getLEDBrightness(device, callback) {
+  // Open the device if not already open
+  if (!device.interfaces) {
+    device.open();
+  }
+
+  // Vendor-specific request parameters
+  const bmRequestType = 0xC0; // 0xC0 = IN | Vendor | Device
+  const bRequest = 0x08;      // get LED brightness
+  const wValue = 0x0000;      // vendor-specific value
+  const wIndex = 0x0000;      // vendor-specific index
+  const length = 1;           // Expected response length (1 byte)
+
+  device.controlTransfer(
+    bmRequestType,
+    bRequest,
+    wValue,
+    wIndex,
+    length,
+    (error, data) => {
+      if (error) {
+        console.error('Get LED brightness control transfer failed:', error);
+        callback(error, null);
+      } else if (data && data.length > 0) {
+        console.log('LED brightness response:', data[0]);
+        callback(null, data[0]);
+      } else {
+        console.error('Invalid data received from device');
+        callback(new Error('Invalid data'), null);
+      }
+    }
+  );
+}
+
+function setLEDBrightness(device, brightness) {
+  // Open the device if not already open
+  if (!device.interfaces) {
+    device.open();
+  }
+
+  // Validate brightness value (0-255)
+  if (brightness < 0 || brightness > 255) {
+    console.error(`Invalid brightness value: ${brightness}. Must be between 0 and 255.`);
+    return;
+  }
+
+  // Vendor-specific request parameters
+  const bmRequestType = 0x40; // 0x40 = OUT | Vendor | Device
+  const bRequest = 0x09;      // set LED brightness
+  const wValue = 0x0000;      // vendor-specific value
+  const wIndex = 0x0000;      // vendor-specific index
+
+  device.controlTransfer(
+    bmRequestType,
+    bRequest,
+    wValue,
+    wIndex,
+    Buffer.from([brightness]),
+    (error) => {
+      if (error) {
+        console.error('Set LED brightness control transfer failed:', error);
+      } else {
+        console.log(`LED brightness set to ${brightness}`);
+      }
+    }
+  );
+}
+
 async function updateModeWithDevice(device) {
   if (!device || !isExpansionCardDevice(device)) {
     updateTrayIcon('idle');
@@ -229,6 +325,29 @@ app.on('ready', () => {
           setDeviceMode(currentDevice, 'slippi');
         }
       }
+    },
+    {
+      label: 'Enter Bootloader',
+      click: () => {
+        if (currentDevice) {
+          enterBootloader(currentDevice);
+        }
+      }
+    },
+    { type: 'separator' },
+    {
+      label: 'LED Brightness',
+      submenu: Array.from({ length: 52 }, (_, i) => {
+        const brightnessValue = i * 5; // 0, 5, 10, ..., 255
+        return {
+          label: `${brightnessValue}`,
+          click: () => {
+            if (currentDevice) {
+              setLEDBrightness(currentDevice, brightnessValue);
+            }
+          }
+        };
+      })
     },
     {
       label: 'Quit',
